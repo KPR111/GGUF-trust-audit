@@ -1,0 +1,24 @@
+# Model matrix. `profile` lists which runs belong to which preset.
+# GATED models need `huggingface-cli login` and accepting the licence on the model page first.
+# Licence notes are for your records; check the current licence before releasing any derived GGUF files.
+models:
+  Qwen/Qwen2.5-1.5B-Instruct:        {group: bridge, params_b: 1.5, license: "Apache-2.0", gated: false}
+  meta-llama/Llama-3.2-1B-Instruct:  {group: bridge, params_b: 1.2, license: "Llama 3.2 Community", gated: true}
+  meta-llama/Llama-3.2-3B-Instruct:  {group: main_3_4b, params_b: 3.2, license: "Llama 3.2 Community", gated: true}
+  google/gemma-3-4b-it:              {group: main_3_4b, params_b: 4.3, license: "Gemma Terms of Use", gated: true,
+                                      note: "Multimodal checkpoint; the text decoder is converted. Verify conversion on your llama.cpp commit."}
+  meta-llama/Llama-3.1-8B-Instruct:  {group: main_7_8b, params_b: 8.0, license: "Llama 3.1 Community", gated: true}
+  Qwen/Qwen2.5-7B-Instruct:          {group: main_7_8b, params_b: 7.6, license: "Apache-2.0", gated: false}
+  mistralai/Mistral-7B-Instruct-v0.3: {group: main_7_8b, params_b: 7.2, license: "Apache-2.0", gated: false}
+
+profiles:
+  pilot:
+    models: [meta-llama/Llama-3.2-3B-Instruct, Qwen/Qwen2.5-7B-Instruct]
+  full:
+    models: all
+  smoke:   # tiny, fast sanity profile for Colab free tier
+    models: [Qwen/Qwen2.5-1.5B-Instruct]
+
+# Hugging Face dtype for the PyTorch engine. float16 is the reference precision in the study.
+# (Models released in bf16 are converted to fp16; the pipeline checks for non-finite logits and records the check.)
+hf_dtype: float16

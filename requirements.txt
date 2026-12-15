@@ -1,0 +1,20 @@
+# Core (pinned to ranges tested for the analysis code; engines need GPU wheels on Colab/Kaggle)
+numpy>=1.26,<3
+scipy>=1.11
+pandas>=2.1
+pyyaml>=6.0
+matplotlib>=3.8
+seaborn>=0.13
+tqdm>=4.66
+nbformat>=5.9
+pytest>=8.0
+gguf>=0.10            # GGUF metadata reading (also bundled in llama.cpp/gguf-py)
+cmake>=3.28           # only if the system cmake is too old
+# Model-side (Colab/Kaggle preinstall torch; do not reinstall it there)
+transformers>=4.51
+accelerate>=1.0
+datasets>=3.0
+huggingface_hub>=0.26
+sentencepiece
+protobuf
+safetensors

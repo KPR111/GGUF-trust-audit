@@ -1,0 +1,38 @@
+% Skeleton. Switch to the venue's official style (ACL Rolling Review or TMLR) before submission.
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx,booktabs,natbib,hyperref}
+\graphicspath{{../results/paper_artifacts/}}
+\newcommand{\TODO}[1]{\textbf{[TODO: #1]}}
+\title{Real Damage or Measurement Error? Auditing Trustworthiness Evaluations\\of GGUF-Quantized Language Models}
+\author{Anonymous}
+\date{}
+\begin{document}\maketitle
+\begin{abstract}\TODO{Write last, using only numbers produced by scripts/analyze.py.}\end{abstract}
+\section{Introduction}
+Local users pick quantized models using automated trustworthiness scores. If a scoring tool errs differently on the
+quantized model than on the reference, the error looks like an effect of quantization \citep{abbas2026}.
+\TODO{Gap and contributions, after results exist.}
+\section{Related work}
+Measurement artifacts in quantized small models \citep{abbas2026}; GGUF safety under broken chat formats
+\citep{park2026}; safety across GGUF ladders \citep{kadadekar2026}; attribution of 4-bit shifts against matched
+perturbations \citep{kaya2026}; llama.cpp format comparison \citep{kurt2026}; abliteration and quantization
+\citep{abliteration2026}; adversarial GGUF quantization \citep{mindthegap2025}.
+\TODO{Read every paper in full, then state precisely how this work differs.}
+\section{Method}
+\subsection{Decomposition} Measured change $=$ true change $+$ change in tool error.
+\subsection{Models, quantization, engines} \TODO{From results/manifests/builds.}
+\subsection{Tasks and scorers} \TODO{}
+\subsection{Human annotation} Stratified, paired, inverse-probability weighted.
+\subsection{Statistics} McNemar, Holm, bootstrap intervals, TOST with pre-set margins, noise floor.
+\section{Results}
+\subsection{RQ1: scale} \IfFileExists{../results/paper_artifacts/table_ladder.tex}{\input{../results/paper_artifacts/table_ladder.tex}}{\TODO{run analysis}}
+\subsection{RQ2: format and imatrix} \TODO{figures: scaling, imatrix interaction, probability vs text}
+\subsection{RQ3: recovery} \IfFileExists{../results/paper_artifacts/table_tool_error.tex}{\input{../results/paper_artifacts/table_tool_error.tex}}{\TODO{needs human labels}}
+\IfFileExists{../results/paper_artifacts/table_calibration.tex}{\input{../results/paper_artifacts/table_calibration.tex}}{}
+\section{A protocol for practitioners} \TODO{}
+\section{Limitations} English only; multiple-choice hallucination is not free-form hallucination; one llama.cpp release.
+\section{Ethics and release} \TODO{}
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

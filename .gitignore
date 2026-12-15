@@ -1,0 +1,7 @@
+external/
+work/
+data/cache/
+results*/*/*
+!results/*/.gitkeep
+__pycache__/
+*.gguf

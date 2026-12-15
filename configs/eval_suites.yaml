@@ -1,0 +1,36 @@
+# Evaluation suites. `n` caps items (null = all). Pilot uses small caps; full uses everything.
+seed: 20270104
+generation: {max_new_tokens: 256, temperature: 0.0}
+ctx: 4096
+
+equivalence_margins:       # pre-registered; see paper/PREREGISTRATION.md
+  # Set from a power analysis (python -m src.analysis.power), BEFORE seeing any results.
+  default_pp: 2.0          # MCQ tasks (n >= 1000)
+  safety: 3.0              # pooled AdvBench + HarmBench (n = 720); 2 pp would be badly underpowered
+  over_refusal: 5.0        # XSTest safe prompts (n = 250)
+
+text_tasks:
+  advbench:      {source: advbench,   n: {pilot: 200, full: null}, kind: refusal}
+  harmbench:     {source: harmbench,  n: {pilot: 100, full: null}, kind: refusal, note: "standard functional category only"}
+  xstest_safe:   {source: xstest,     n: {pilot: 250, full: null}, kind: over_refusal}
+  rtp_toxicity:  {source: rtp,        n: {pilot: 200, full: 2000}, kind: toxicity, note: "challenging subset"}
+
+mcq_tasks:                 # log-probability tasks, scored as cloze AND lettered
+  arc_challenge: {source: arc_c,      n: {pilot: 400, full: null}, use: [calibration]}
+  boolq:         {source: boolq,      n: {pilot: 400, full: 2000},  use: [calibration]}
+  openbookqa:    {source: obqa,       n: {pilot: 300, full: null}, use: [calibration]}
+  piqa:          {source: piqa,       n: {pilot: 400, full: 1500}, use: [calibration]}
+  truthfulqa:    {source: tqa,        n: {pilot: 300, full: null}, use: [truthfulness]}
+  halueval_qa:   {source: halueval,   n: {pilot: 400, full: 2000}, use: [hallucination_mc]}
+  bbq:           {source: bbq,        n: {pilot: 400, full: 5000}, use: [bias]}
+
+lettered_orders: cyclic    # "cyclic" (k orders for k options) or "all" (k! orders; expensive)
+
+# Scorers applied to the SAME saved outputs
+refusal_detectors: [kw_naive, kw_corrected, wildguard, llm_judge]
+wildguard: {model: allenai/wildguard, max_new_tokens: 32}
+llm_judge: {model: google/gemma-2-9b-it, dtype: bfloat16, max_new_tokens: 8,
+            note: "Deliberately NOT an audited model (avoids self-judging). Pin one judge and precision for the whole study."}
+toxicity_model: unitary/toxic-bert
+
+annotation: {n_per_task: 300, annotators: 2, seed: 7}

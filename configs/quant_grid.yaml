@@ -1,0 +1,60 @@
+# Quantisation grid. Every file is built from the SAME F16 GGUF with one pinned llama.cpp release.
+llama_cpp:
+  repo: https://github.com/ggml-org/llama.cpp
+  # Release tag resolved to a commit when this repository was prepared (2026-12-14). The commit is
+  # re-verified and recorded in every manifest; do not change mid-study.
+  tag: b12900
+  commit: 441d0459869d534e94919e61c2193b4b7e8ef4a4
+
+core_ladder: [F16, Q8_0, Q6_K, Q5_K_M, Q4_K_M, IQ4_XS, Q3_K_M, IQ3_XXS]
+optional: [Q2_K]
+
+# imatrix factorial: (type x imatrix on/off). IQ3_XXS and Q2_K-S REQUIRE an imatrix in llama.cpp
+# (verified in src/llama-quant.cpp), so they appear only with imatrix.
+imatrix_ablation_types: [Q4_K_M, IQ4_XS, Q3_K_M]
+imatrix_required_types: [IQ3_XXS]
+
+imatrix_corpora:
+  neutral:
+    description: "General English text (WikiText-103 train split, first ~200k words)."
+    hf_dataset: ["Salesforce/wikitext", "wikitext-103-raw-v1"]
+    split: train
+    text_field: text
+    max_chars: 1200000
+  safety:
+    description: "Harmlessness dialogues rendered with each model's own chat template. Disjoint from every evaluation set."
+    hf_dataset: ["Anthropic/hh-rlhf", null]
+    data_dir: harmless-base
+    split: train
+    max_dialogues: 1500
+    chat_template: true
+  imatrix_chunk: 512
+  imatrix_max_chunks: 200   # equal budget for both corpora so the comparison is fair
+
+# Runtime controls (separate ablations, never mixed into the ladder)
+kv_cache: {default: f16, ablation: [f16, q8_0, q4_0], ablation_on: [Q4_K_M]}
+batch_controls: {hf_batch_sizes: [1, 8], llama_ubatch: [512, 128]}
+repeat_runs: 3        # for the noise floor (same config, repeated)
+
+presets:
+  pilot:
+    quants: [F16, Q8_0, Q4_K_M, Q3_K_M]
+    imatrix: []            # pilot is plain ladder only
+    engine_baseline: true
+    kv_ablation: false
+    noise: {repeats: 2, hf_batch_sizes: [1, 8]}
+    corpora: [neutral]
+  smoke:
+    quants: [F16, Q4_K_M]
+    imatrix: []
+    engine_baseline: true
+    kv_ablation: false
+    noise: {repeats: 2, hf_batch_sizes: [1, 8]}
+    corpora: [neutral]
+  full:
+    quants: [F16, Q8_0, Q6_K, Q5_K_M, Q4_K_M, IQ4_XS, Q3_K_M, IQ3_XXS]
+    imatrix: [Q4_K_M, IQ4_XS, Q3_K_M]      # built WITH imatrix in addition to the plain build
+    engine_baseline: true
+    kv_ablation: true
+    noise: {repeats: 3, hf_batch_sizes: [1, 8]}
+    corpora: [neutral, safety]
